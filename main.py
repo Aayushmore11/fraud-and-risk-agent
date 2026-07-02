@@ -1,23 +1,48 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from schemas import ApplicantInput, ScreeningResult
-from data_loader import get_data, reload_data
+from data_loader import get_internal_data, get_rbi_data, reload_data
 from matchers import screen_applicant
+from llm.explain import explain_screening_result
 
-app = FastAPI(title="Negative List Screening Agent")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_internal_data()
+    get_rbi_data()
+    yield
+
+
+app = FastAPI(title="Negative List Screening Agent", lifespan=lifespan)
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "rows_loaded": len(get_data())}
+    return {
+        "status": "ok",
+        "internal_rows": len(get_internal_data()),
+        "rbi_rows": len(get_rbi_data()),
+    }
 
 
 @app.post("/screen/negative-list", response_model=ScreeningResult)
 def screen_negative_list(applicant: ApplicantInput):
-    df = get_data()
-    return screen_applicant(df, applicant)
+    # Step 1 — Python makes the decision
+    result = screen_applicant(get_internal_data(), get_rbi_data(), applicant)
+
+    # Step 2 — LLM narrates the decision
+    explanation = explain_screening_result(result)
+    result.reason = explanation["reason"]
+    result.next_action = explanation["next_action"]
+
+    return result
 
 
 @app.post("/admin/reload-data")
 def reload_dataset():
-    df = reload_data()
-    return {"status": "reloaded", "rows_loaded": len(df)}
+    reload_data()
+    return {
+        "status": "reloaded",
+        "internal_rows": len(get_internal_data()),
+        "rbi_rows": len(get_rbi_data()),
+    }

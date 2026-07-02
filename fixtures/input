@@ -1,0 +1,194 @@
+[
+  {
+    "test_id": 1,
+    "description": "Clean applicant — no flags",
+    "expected_verdict": "clear",
+    "expected_risk_score": 0.0,
+    "input": {
+      "full_name": "Himangshu Srivastava",
+      "pan_card_number": "FPVAU6319K",
+      "aadhaar_number": "201339000000",
+      "phone_number": "6433218196"
+    }
+  },
+  {
+    "test_id": 2,
+    "description": "Internal hit — Critical severity, Active",
+    "expected_verdict": "hit",
+    "expected_risk_score": 90.0,
+    "input": {
+      "full_name": "Diya Arumugam",
+      "pan_card_number": "HTLNI8483S",
+      "aadhaar_number": "422927000000",
+      "phone_number": "6888059296"
+    }
+  },
+  {
+    "test_id": 3,
+    "description": "Internal hit — High severity, Active",
+    "expected_verdict": "hit",
+    "expected_risk_score": 70.0,
+    "input": {
+      "full_name": "Meena Kothari",
+      "pan_card_number": "WBKQF6426A",
+      "aadhaar_number": "713433000000",
+      "phone_number": "8777387214"
+    }
+  },
+  {
+    "test_id": 4,
+    "description": "Internal hit — Medium severity, Inactive (dampened by 0.4)",
+    "expected_verdict": "hit",
+    "expected_risk_score": 18.0,
+    "input": {
+      "full_name": "Komal Trivedi",
+      "pan_card_number": "ZXLDV4752P",
+      "aadhaar_number": "309325000000",
+      "phone_number": "9703482477"
+    }
+  },
+  {
+    "test_id": 5,
+    "description": "External hit — Directions Issued under Section 35A",
+    "expected_verdict": "hit",
+    "expected_risk_score": 88.0,
+    "input": {
+      "full_name": "Elina Dalal",
+      "pan_card_number": "DMBJF3737N",
+      "aadhaar_number": "472981000000",
+      "phone_number": "7734670656"
+    }
+  },
+  {
+    "test_id": 6,
+    "description": "External hit — Cancellation of Certificate of Registration (highest)",
+    "expected_verdict": "hit",
+    "expected_risk_score": 95.0,
+    "input": {
+      "full_name": "Venkatesh Bose",
+      "pan_card_number": "GWLJH6747P",
+      "aadhaar_number": "380636000000",
+      "phone_number": "7149864300"
+    }
+  },
+  {
+    "test_id": 7,
+    "description": "External hit — Prosecution Initiated",
+    "expected_verdict": "hit",
+    "expected_risk_score": 92.0,
+    "input": {
+      "full_name": "Chirag Shukla",
+      "pan_card_number": "KERPR5714S",
+      "aadhaar_number": "250210000000",
+      "phone_number": "6384983022"
+    }
+  },
+  {
+    "test_id": 8,
+    "description": "External hit — Wilful Defaulter Tagged",
+    "expected_verdict": "hit",
+    "expected_risk_score": 90.0,
+    "input": {
+      "full_name": "Diya Trivedi",
+      "pan_card_number": "NDMWF1414Y",
+      "aadhaar_number": "892945000000",
+      "phone_number": "9937639283"
+    }
+  },
+  {
+    "test_id": 9,
+    "description": "External hit — Account Freezed by RBI Order",
+    "expected_verdict": "hit",
+    "expected_risk_score": 85.0,
+    "input": {
+      "full_name": "Pradip Srivastava",
+      "pan_card_number": "LNORW6824H",
+      "aadhaar_number": "902839000000",
+      "phone_number": "7075626368"
+    }
+  },
+  {
+    "test_id": 10,
+    "description": "External hit — Business Restrictions Imposed",
+    "expected_verdict": "hit",
+    "expected_risk_score": 80.0,
+    "input": {
+      "full_name": "Elina Modi",
+      "pan_card_number": "AOOGQ8166O",
+      "aadhaar_number": "607679000000",
+      "phone_number": "6501667998"
+    }
+  },
+  {
+    "test_id": 11,
+    "description": "External hit — Prompt Corrective Action Triggered",
+    "expected_verdict": "hit",
+    "expected_risk_score": 75.0,
+    "input": {
+      "full_name": "Venkatesh Balasubramanian",
+      "pan_card_number": "FXVTK4856E",
+      "aadhaar_number": "318082000000",
+      "phone_number": "7054894453"
+    }
+  },
+  {
+    "test_id": 12,
+    "description": "External hit — Penalty Imposed under RBI Act",
+    "expected_verdict": "hit",
+    "expected_risk_score": 65.0,
+    "input": {
+      "full_name": "Elina Pandey",
+      "pan_card_number": "SLMWD0920V",
+      "aadhaar_number": "584952000000",
+      "phone_number": "8040433335"
+    }
+  },
+  {
+    "test_id": 13,
+    "description": "External hit — RBI Audit Finding Non-Compliant",
+    "expected_verdict": "hit",
+    "expected_risk_score": 55.0,
+    "input": {
+      "full_name": "Revathi Bhatt",
+      "pan_card_number": "RBHFO0098T",
+      "aadhaar_number": "522988000000",
+      "phone_number": "6335850814"
+    }
+  },
+  {
+    "test_id": 14,
+    "description": "External hit — Show Cause Notice Issued (lowest external)",
+    "expected_verdict": "hit",
+    "expected_risk_score": 45.0,
+    "input": {
+      "full_name": "Ananya Ghosh",
+      "pan_card_number": "VTZMS4324E",
+      "aadhaar_number": "818251000000",
+      "phone_number": "6462265676"
+    }
+  },
+  {
+    "test_id": 15,
+    "description": "Name mismatch — real PAN/Aadhaar/phone but wrong name",
+    "expected_verdict": "needs_review",
+    "expected_risk_score": 0.0,
+    "input": {
+      "full_name": "Rakesh Sharma",
+      "pan_card_number": "FPVAU6319K",
+      "aadhaar_number": "201339000000",
+      "phone_number": "6433218196"
+    }
+  },
+  {
+    "test_id": 16,
+    "description": "Completely unknown applicant — no match anywhere",
+    "expected_verdict": "clear",
+    "expected_risk_score": 0.0,
+    "input": {
+      "full_name": "Random Person",
+      "pan_card_number": "ZZZZZ9999Z",
+      "aadhaar_number": "999999999999",
+      "phone_number": "9999999999"
+    }
+  }
+]

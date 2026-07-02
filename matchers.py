@@ -1,3 +1,5 @@
+
+
 """
 Pure deterministic logic: identity matching, hit classification, risk scoring.
 No LLM calls anywhere in this file — that's intentional. This file is the
@@ -11,8 +13,25 @@ SEVERITY_SCORES = {
     "High": 70,
     "Medium": 45,
 }
-EXTERNAL_BASE_SCORE = 85  # external regulatory hits are always treated as serious
+
+REGULATORY_ACTION_SCORES = {
+    "cancellation of certificate of registration": 95,
+    "prosecution initiated": 92,
+    "wilful defaulter tagged": 90,
+    "directions issued under section 35a": 88,
+    "account freezed by rbi order": 85,
+    "business restrictions imposed": 80,
+    "prompt corrective action triggered": 75,
+    "penalty imposed under rbi act": 65,
+    "rbi audit finding - non-compliant": 55,
+    "show cause notice issued": 45,
+}
 INACTIVE_DAMPENER = 0.4   # inactive internal flags count, but much less
+
+# Base score to assign when an external (RBI) hit is present and no
+# finer-grained scoring is available. Chosen to reflect generally
+# serious regulatory actions reported in the external dataset.
+EXTERNAL_BASE_SCORE = 75
 
 
 def _norm_pan(pan: str) -> str:
@@ -28,17 +47,26 @@ def _norm_phone(phone: str) -> str:
     return digits[-10:]
 
 
-def find_matches(df: pd.DataFrame, applicant) -> dict[str, pd.DataFrame]:
-    """Run PAN, Aadhaar, and phone lookups independently. Returns a dict of
-    field_name -> matching rows (may be empty DataFrames)."""
+def find_matches(internal_df: pd.DataFrame, rbi_df: pd.DataFrame, applicant) -> dict[str, pd.DataFrame]:
+    """Run PAN, Aadhaar, and phone lookups across both DataFrames independently."""
     pan = _norm_pan(applicant.pan_card_number)
     aadhaar = _norm_aadhaar(applicant.aadhaar_number)
     phone = _norm_phone(applicant.phone_number)
 
+    def search(df):
+        return {
+            "pan":     df[df["pan_card_number_norm"] == pan],
+            "aadhaar": df[df["aadhaar_number_norm"] == aadhaar],
+            "phone":   df[df["phone_number_norm"] == phone],
+        }
+
+    internal_matches = search(internal_df)
+    rbi_matches      = search(rbi_df)
+
+    # Merge results per field across both sources
     return {
-        "pan": df[df["pan_card_number_norm"] == pan],
-        "aadhaar": df[df["aadhaar_number_norm"] == aadhaar],
-        "phone": df[df["phone_number_norm"] == phone],
+        field: pd.concat([internal_matches[field], rbi_matches[field]]).drop_duplicates()
+        for field in ["pan", "aadhaar", "phone"]
     }
 
 
@@ -84,9 +112,36 @@ def compute_risk_score(internal_hit: InternalHit | None, external_hit: ExternalH
     return round(score, 1)
 
 
-def screen_applicant(df: pd.DataFrame, applicant) -> ScreeningResult:
-    matches = find_matches(df, applicant)
-    matched_on = [field for field, rows in matches.items() if not rows.empty]
+def _first_match(df: pd.DataFrame, applicant) -> pd.Series | None:
+    """Return the first matching row from a DataFrame, or None."""
+    pan     = _norm_pan(applicant.pan_card_number)
+    aadhaar = _norm_aadhaar(applicant.aadhaar_number)
+    phone   = _norm_phone(applicant.phone_number)
+    for col, val in [("pan_card_number_norm", pan),
+                     ("aadhaar_number_norm", aadhaar),
+                     ("phone_number_norm", phone)]:
+        hits = df[df[col] == val]
+        if not hits.empty:
+            return hits.iloc[0]
+    return None
+
+
+def screen_applicant(internal_df: pd.DataFrame, rbi_df: pd.DataFrame, applicant) -> ScreeningResult:
+    pan     = _norm_pan(applicant.pan_card_number)
+    aadhaar = _norm_aadhaar(applicant.aadhaar_number)
+    phone   = _norm_phone(applicant.phone_number)
+
+    # Check which fields matched in each source independently
+    def matched_fields(df):
+        fields = []
+        if not df[df["pan_card_number_norm"] == pan].empty:     fields.append("pan")
+        if not df[df["aadhaar_number_norm"] == aadhaar].empty:  fields.append("aadhaar")
+        if not df[df["phone_number_norm"] == phone].empty:      fields.append("phone")
+        return fields
+
+    internal_fields = matched_fields(internal_df)
+    rbi_fields      = matched_fields(rbi_df)
+    matched_on      = list(set(internal_fields + rbi_fields))
 
     if not matched_on:
         return ScreeningResult(
@@ -96,22 +151,21 @@ def screen_applicant(df: pd.DataFrame, applicant) -> ScreeningResult:
             notes="No PAN, Aadhaar, or phone match found in negative list dataset.",
         )
 
-    # Collect all unique rows matched across PAN/Aadhaar/phone
-    all_matched_rows = pd.concat([matches[f] for f in matched_on]).drop_duplicates()
+    # Name conflict check — use whichever source matched
+    internal_row = _first_match(internal_df, applicant) if internal_fields else None
+    rbi_row      = _first_match(rbi_df, applicant) if rbi_fields else None
+    reference_row = internal_row if internal_row is not None else rbi_row
 
-    # --- Conflict / uncertainty detection (feeds Step 7 LLM review later) ---
-    # e.g. PAN matched but the applicant's name doesn't resemble the name on record,
-    # or more than one distinct identity was matched across different fields/rows.
     applicant_name_norm = applicant.full_name.strip().lower()
-    distinct_names = set(all_matched_rows["full_name_norm"].unique())
-    name_mismatch = applicant_name_norm not in distinct_names
-    multiple_identities = len(distinct_names) > 1
+    names_on_record = set()
+    if internal_row is not None: names_on_record.add(internal_row["full_name_norm"])
+    if rbi_row is not None:      names_on_record.add(rbi_row["full_name_norm"])
 
-    if name_mismatch or multiple_identities:
+    if applicant_name_norm not in names_on_record or len(names_on_record) > 1:
         return ScreeningResult(
             verdict="needs_review",
             matched_on=matched_on,
-            matched_name_on_record=", ".join(distinct_names),
+            matched_name_on_record=", ".join(names_on_record),
             risk_score=0.0,
             notes=(
                 "Identity field(s) matched but name on record conflicts with "
@@ -120,25 +174,24 @@ def screen_applicant(df: pd.DataFrame, applicant) -> ScreeningResult:
             ),
         )
 
-    # Single consistent identity matched — classify it
-    row = all_matched_rows.iloc[0]
-    internal_hit = _row_to_internal_hit(row)
-    external_hit = _row_to_external_hit(row)
+    # Classify hits from the correct source each time
+    internal_hit = _row_to_internal_hit(internal_row) if internal_row is not None else None
+    external_hit = _row_to_external_hit(rbi_row) if rbi_row is not None else None
 
     if internal_hit is None and external_hit is None:
         return ScreeningResult(
             verdict="clear",
             matched_on=matched_on,
-            matched_name_on_record=row.get("full_name"),
+            matched_name_on_record=reference_row.get("full_name"),
             risk_score=0.0,
-            notes="Identity matched an existing record, but it carries no active negative flag.",
+            notes="Identity matched existing records but no active negative flag found.",
         )
 
     risk_score = compute_risk_score(internal_hit, external_hit)
     return ScreeningResult(
         verdict="hit",
         matched_on=matched_on,
-        matched_name_on_record=row.get("full_name"),
+        matched_name_on_record=reference_row.get("full_name"),
         internal_hit=internal_hit,
         external_hit=external_hit,
         risk_score=risk_score,

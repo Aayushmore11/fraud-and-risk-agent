@@ -30,9 +30,11 @@ class ExternalHit(BaseModel):
 
 class ScreeningResult(BaseModel):
     verdict: Literal["clear", "hit", "needs_review"]
-    matched_on: list[str]          # e.g. ["pan", "aadhaar"]
+    matched_on: list[str]
     matched_name_on_record: Optional[str] = None
     internal_hit: Optional[InternalHit] = None
     external_hit: Optional[ExternalHit] = None
     risk_score: float
-    notes: Optional[str] = None    # e.g. why it's flagged needs_review
+    notes: Optional[str] = None
+    reason: Optional[str] = None        # LLM generated
+    next_action: Optional[str] = None   # LLM generated

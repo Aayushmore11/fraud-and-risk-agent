@@ -1,0 +1,225 @@
+======================================================
+NEGATIVE LIST SCREENING AGENT — TEST CASES
+POST /screen/negative-list
+======================================================
+Paste each JSON body into Swagger UI at /docs
+or use curl: curl -X POST http://127.0.0.1:8000/screen/negative-list
+           -H "Content-Type: application/json" -d '<json>'
+======================================================
+
+
+------------------------------------------------------
+TEST 1 — CLEAN (no flags at all)
+Expected: verdict=clear, risk_score=0.0
+------------------------------------------------------
+{
+  "full_name": "Himangshu Srivastava",
+  "pan_card_number": "FPVAU6319K",
+  "aadhaar_number": "201339000000",
+  "phone_number": "6433218196"
+}
+
+
+------------------------------------------------------
+TEST 2 — INTERNAL HIT, Critical severity, Active
+Expected: verdict=hit, risk_score=90.0
+------------------------------------------------------
+{
+  "full_name": "Diya Arumugam",
+  "pan_card_number": "HTLNI8483S",
+  "aadhaar_number": "422927000000",
+  "phone_number": "6888059296"
+}
+
+
+------------------------------------------------------
+TEST 3 — INTERNAL HIT, High severity, Active
+Expected: verdict=hit, risk_score=70.0
+------------------------------------------------------
+{
+  "full_name": "Meena Kothari",
+  "pan_card_number": "WBKQF6426A",
+  "aadhaar_number": "713433000000",
+  "phone_number": "8777387214"
+}
+
+
+------------------------------------------------------
+TEST 4 — INTERNAL HIT, Medium severity, Inactive
+Expected: verdict=hit, risk_score=18.0  (45 * 0.4 dampener)
+------------------------------------------------------
+{
+  "full_name": "Komal Trivedi",
+  "pan_card_number": "ZXLDV4752P",
+  "aadhaar_number": "309325000000",
+  "phone_number": "9703482477"
+}
+
+
+------------------------------------------------------
+TEST 5 — EXTERNAL HIT: Directions Issued under Section 35A
+Expected: verdict=hit, risk_score=88.0
+------------------------------------------------------
+{
+  "full_name": "Elina Dalal",
+  "pan_card_number": "DMBJF3737N",
+  "aadhaar_number": "472981000000",
+  "phone_number": "7734670656"
+}
+
+
+------------------------------------------------------
+TEST 6 — EXTERNAL HIT: Cancellation of Certificate of Registration
+Expected: verdict=hit, risk_score=95.0  (highest external)
+------------------------------------------------------
+{
+  "full_name": "Venkatesh Bose",
+  "pan_card_number": "GWLJH6747P",
+  "aadhaar_number": "380636000000",
+  "phone_number": "7149864300"
+}
+
+
+------------------------------------------------------
+TEST 7 — EXTERNAL HIT: Prosecution Initiated
+Expected: verdict=hit, risk_score=92.0
+------------------------------------------------------
+{
+  "full_name": "Chirag Shukla",
+  "pan_card_number": "KERPR5714S",
+  "aadhaar_number": "250210000000",
+  "phone_number": "6384983022"
+}
+
+
+------------------------------------------------------
+TEST 8 — EXTERNAL HIT: Wilful Defaulter Tagged
+Expected: verdict=hit, risk_score=90.0
+------------------------------------------------------
+{
+  "full_name": "Diya Trivedi",
+  "pan_card_number": "NDMWF1414Y",
+  "aadhaar_number": "892945000000",
+  "phone_number": "9937639283"
+}
+
+
+------------------------------------------------------
+TEST 9 — EXTERNAL HIT: Account Freezed by RBI Order
+Expected: verdict=hit, risk_score=85.0
+------------------------------------------------------
+{
+  "full_name": "Pradip Srivastava",
+  "pan_card_number": "LNORW6824H",
+  "aadhaar_number": "902839000000",
+  "phone_number": "7075626368"
+}
+
+
+------------------------------------------------------
+TEST 10 — EXTERNAL HIT: Business Restrictions Imposed
+Expected: verdict=hit, risk_score=80.0
+------------------------------------------------------
+{
+  "full_name": "Elina Modi",
+  "pan_card_number": "AOOGQ8166O",
+  "aadhaar_number": "607679000000",
+  "phone_number": "6501667998"
+}
+
+
+------------------------------------------------------
+TEST 11 — EXTERNAL HIT: Prompt Corrective Action Triggered
+Expected: verdict=hit, risk_score=75.0
+------------------------------------------------------
+{
+  "full_name": "Venkatesh Balasubramanian",
+  "pan_card_number": "FXVTK4856E",
+  "aadhaar_number": "318082000000",
+  "phone_number": "7054894453"
+}
+
+
+------------------------------------------------------
+TEST 12 — EXTERNAL HIT: Penalty Imposed under RBI Act
+Expected: verdict=hit, risk_score=65.0
+------------------------------------------------------
+{
+  "full_name": "Elina Pandey",
+  "pan_card_number": "SLMWD0920V",
+  "aadhaar_number": "584952000000",
+  "phone_number": "8040433335"
+}
+
+
+------------------------------------------------------
+TEST 13 — EXTERNAL HIT: RBI Audit Finding (Non-Compliant)
+Expected: verdict=hit, risk_score=55.0
+------------------------------------------------------
+{
+  "full_name": "Revathi Bhatt",
+  "pan_card_number": "RBHFO0098T",
+  "aadhaar_number": "522988000000",
+  "phone_number": "6335850814"
+}
+
+
+------------------------------------------------------
+TEST 14 — EXTERNAL HIT: Show Cause Notice Issued
+Expected: verdict=hit, risk_score=45.0  (lowest external)
+------------------------------------------------------
+{
+  "full_name": "Ananya Ghosh",
+  "pan_card_number": "VTZMS4324E",
+  "aadhaar_number": "818251000000",
+  "phone_number": "6462265676"
+}
+
+
+------------------------------------------------------
+TEST 15 — NAME MISMATCH (needs_review)
+Real PAN/Aadhaar/phone but wrong name supplied
+Expected: verdict=needs_review, risk_score=0.0
+------------------------------------------------------
+{
+  "full_name": "Rakesh Sharma",
+  "pan_card_number": "FPVAU6319K",
+  "aadhaar_number": "201339000000",
+  "phone_number": "6433218196"
+}
+
+
+------------------------------------------------------
+TEST 16 — COMPLETELY UNKNOWN (never seen before)
+Expected: verdict=clear, risk_score=0.0, matched_on=[]
+------------------------------------------------------
+{
+  "full_name": "Random Person",
+  "pan_card_number": "ZZZZZ9999Z",
+  "aadhaar_number": "999999999999",
+  "phone_number": "9999999999"
+}
+
+
+======================================================
+EXPECTED RISK SCORE SUMMARY
+======================================================
+Internal Critical  Active    →  90.0
+Internal High      Active    →  70.0
+Internal Medium    Active    →  45.0
+Internal Critical  Inactive  →  36.0  (90  * 0.4)
+Internal High      Inactive  →  28.0  (70  * 0.4)
+Internal Medium    Inactive  →  18.0  (45  * 0.4)
+
+Cancellation of Certificate of Registration  →  95.0
+Prosecution Initiated                        →  92.0
+Wilful Defaulter Tagged                      →  90.0
+Directions Issued under Section 35A          →  88.0
+Account Freezed by RBI Order                 →  85.0
+Business Restrictions Imposed                →  80.0
+Prompt Corrective Action Triggered           →  75.0
+Penalty Imposed under RBI Act                →  65.0
+RBI Audit Finding Non-Compliant              →  55.0
+Show Cause Notice Issued                     →  45.0
+Unknown external action (fallback)           →  75.0
+======================================================

@@ -3,3 +3,7 @@ uvicorn
 pandas
 openpyxl
 pydantic
+openai
+python-dotenv
+HuggingFace_hub
+python-dotenv
