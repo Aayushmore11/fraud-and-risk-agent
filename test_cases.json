@@ -1,0 +1,113 @@
+{
+  "Test 1 - Clean": {
+    "full_name": "Himangshu Srivastava",
+    "pan_card_number": "FPVAU6319K",
+    "aadhaar_number": "201339000000",
+    "phone_number": "6433218196"
+  },
+
+  "Test 2 - Internal Hit (Critical)": {
+    "full_name": "Diya Arumugam",
+    "pan_card_number": "HTLNI8483S",
+    "aadhaar_number": "422927000000",
+    "phone_number": "6888059296"
+  },
+
+  "Test 3 - Internal Hit (High)": {
+    "full_name": "Meena Kothari",
+    "pan_card_number": "WBKQF6426A",
+    "aadhaar_number": "713433000000",
+    "phone_number": "8777387214"
+  },
+
+  "Test 4 - Internal Hit (Medium Inactive)": {
+    "full_name": "Komal Trivedi",
+    "pan_card_number": "ZXLDV4752P",
+    "aadhaar_number": "309325000000",
+    "phone_number": "9703482477"
+  },
+
+  "Test 5 - External Hit (Section 35A)": {
+    "full_name": "Elina Dalal",
+    "pan_card_number": "DMBJF3737N",
+    "aadhaar_number": "472981000000",
+    "phone_number": "7734670656"
+  },
+
+  "Test 6 - Cancellation of Registration": {
+    "full_name": "Venkatesh Bose",
+    "pan_card_number": "GWLJH6747P",
+    "aadhaar_number": "380636000000",
+    "phone_number": "7149864300"
+  },
+
+  "Test 7 - Prosecution Initiated": {
+    "full_name": "Chirag Shukla",
+    "pan_card_number": "KERPR5714S",
+    "aadhaar_number": "250210000000",
+    "phone_number": "6384983022"
+  },
+
+  "Test 8 - Wilful Defaulter": {
+    "full_name": "Diya Trivedi",
+    "pan_card_number": "NDMWF1414Y",
+    "aadhaar_number": "892945000000",
+    "phone_number": "9937639283"
+  },
+
+  "Test 9 - RBI Account Freeze": {
+    "full_name": "Pradip Srivastava",
+    "pan_card_number": "LNORW6824H",
+    "aadhaar_number": "902839000000",
+    "phone_number": "7075626368"
+  },
+
+  "Test 10 - Business Restrictions": {
+    "full_name": "Elina Modi",
+    "pan_card_number": "AOOGQ8166O",
+    "aadhaar_number": "607679000000",
+    "phone_number": "6501667998"
+  },
+
+  "Test 11 - Prompt Corrective Action": {
+    "full_name": "Venkatesh Balasubramanian",
+    "pan_card_number": "FXVTK4856E",
+    "aadhaar_number": "318082000000",
+    "phone_number": "7054894453"
+  },
+
+  "Test 12 - RBI Penalty": {
+    "full_name": "Elina Pandey",
+    "pan_card_number": "SLMWD0920V",
+    "aadhaar_number": "584952000000",
+    "phone_number": "8040433335"
+  },
+
+  "Test 13 - RBI Audit Finding": {
+    "full_name": "Revathi Bhatt",
+    "pan_card_number": "RBHFO0098T",
+    "aadhaar_number": "522988000000",
+    "phone_number": "6335850814"
+  },
+
+  "Test 14 - Show Cause Notice": {
+    "full_name": "Ananya Ghosh",
+    "pan_card_number": "VTZMS4324E",
+    "aadhaar_number": "818251000000",
+    "phone_number": "6462265676"
+  },
+
+  "Test 15 - Name Mismatch": {
+    "full_name": "Rakesh Sharma",
+    "pan_card_number": "FPVAU6319K",
+    "aadhaar_number": "201339000000",
+    "phone_number": "6433218196"
+  },
+
+  "Test 16 - Unknown Applicant": {
+    "full_name": "Random Person",
+    "pan_card_number": "ZZZZZ9999Z",
+    "aadhaar_number": "999999999999",
+    "phone_number": "9999999999"
+  }
+}
