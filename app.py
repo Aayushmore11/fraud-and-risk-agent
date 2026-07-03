@@ -11,10 +11,10 @@ st.set_page_config(
     layout="wide"
 )
 
-API_URL = "http://127.0.0.1:8000/screen/negative-list"
+API_URL = "https://fraud-and-risk-agent-1.onrender.com/screen/negative-list"
 
 st.title("🛡️ Negative List Screening Agent")
-st.caption("Internal Blacklist + RBI Regulatory Screening")
+st.caption("Internal Blacklist + RBI Blacklist Screening")
 
 # ---------------- SIDEBAR ---------------- #
 
@@ -61,6 +61,7 @@ with st.sidebar:
     else:
 
         uploaded = st.file_uploader(
+            "Paste JSON",
             "Upload JSON",
             type=["json"]
         )

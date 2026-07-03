@@ -16,6 +16,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Negative List Screening Agent", lifespan=lifespan)
 
 
+@app.get("/")
+def home():
+    return {
+        "message": "Negative List Screening Agent API is running",
+        "docs": "/docs",
+        "health": "/health"
+    }
+
 @app.get("/health")
 def health():
     return {
